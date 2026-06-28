@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Tech Store</title>
+    <style>
+        /* Sleek, Minimalist Base Styles */
+        :root {
+            --bg-color: #fbfbfb;
+            --text-main: #111111;
+            --text-muted: #666666;
+            --accent-black: #1a1a1a;
+            --card-bg: #ffffff;
+            --border-light: #eaeaea;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Navigation */
+        nav {
+            background: var(--card-bg);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-light);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links span {
+            cursor: pointer;
+            margin-left: 30px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            transition: color 0.2s;
+        }
+
+        .nav-links span:hover {
+            color: var(--text-main);
+        }
+
+        /* Layout & Sections */
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .section { display: none; animation: fadeIn 0.4s ease; }
+        .section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Typography */
+        h2 { font-size: 2rem; font-weight: 600; letter-spacing: -1px; margin-bottom: 30px; }
+        h3 { font-size: 1.1rem; font-weight: 600; margin: 15px 0 5px 0; }
+        
+        /* Product Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border-light);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.06);
+        }
+
+        .card-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            background: #f4f4f4;
+        }
+
+        .card-content { padding: 20px; }
+        .price { font-size: 1.1rem; color: var(--text-muted); margin-bottom: 20px; }
+
+        /* Buttons & Inputs */
+        button {
+            background: var(--accent-black);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+
+        button:hover { background: #333333; }
+        
+        button.secondary {
+            background: white;
+            color: var(--accent-black);
+            border: 1px solid var(--border-light);
+        }
+        button.secondary:hover { background: #f9f9f9; }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 8px 0 20px 0;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            background: #fafafa;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent-black);
+            background: white;
+        }
+
+        /* Cart & Auth Specifics */
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border-light);
+        }
+        
+        .auth-form {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 16px;
+            max-width: 400px;
+            margin: 0 auto;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.04);
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-brand" onclick="showSection('products-section')">
+            STUDIO <span style="color: #888;">TECH</span>
+        </div>
+        <div class="nav-links">
+            <span onclick="showSection('products-section')">Store</span>
+            <span onclick="showSection('cart-section')">Cart (<span id="cart-count">0</span>)</span>
+            <span id="user-display" onclick="showSection('auth-section')">Login</span>
+        </div>
+    </nav>
+
+    <div class="container">
+        
+        <div id="products-section" class="section active">
+            <h2>Latest Collection</h2>
+            <div id="product-list" class="grid"></div>
+        </div>
+
+        <div id="details-section" class="section">
+            <button class="secondary" style="width: auto; margin-bottom: 20px;" onclick="showSection('products-section')">← Back to Store</button>
+            <div id="product-details" class="card" style="display: flex; flex-wrap: wrap; border: none; box-shadow: none; background: transparent;">
+                </div>
+        </div>
+
+        <div id="cart-section" class="section">
+            <h2>Your Cart</h2>
+            <div id="cart-list" style="background: white; padding: 0 30px; border-radius: 16px; border: 1px solid #eaeaea; margin-bottom: 30px;"></div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3>Total: <span id="cart-total">₹0</span></h3>
+                <button style="width: 200px;" onclick="checkout()">Checkout</button>
+            </div>
+            <p id="order-message" style="margin-top: 20px; font-weight: 500;"></p>
+        </div>
+
+        <div id="auth-section" class="section">
+            <div class="auth-form">
+                <h2 style="margin-top: 0;">Account</h2>
+                <label style="font-size: 0.9rem; font-weight: 500; color: #555;">Username</label>
+                <input type="text" id="username" placeholder="Enter username">
+                
+                <label style="font-size: 0.9rem; font-weight: 500; color: #555;">Password</label>
+                <input type="password" id="password" placeholder="Enter password">
+                
+                <button onclick="login()" style="margin-bottom: 10px;">Login</button>
+                <button class="secondary" onclick="register()">Create Account</button>
+                <p id="auth-message" style="color: #d93025; font-size: 0.9rem; margin-top: 15px;"></p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let cart = [];
+        let currentUser = null;
+        let productsData = [];
+
+        // Utility: Format Indian Currency
+        const formatPrice = (amount) => {
+            return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amount);
+        };
+
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // Fetch & Render Products
+        async function loadProducts() {
+            try {
+                const res = await fetch('/api/products');
+                productsData = await res.json();
+                const list = document.getElementById('product-list');
+                list.innerHTML = '';
+                
+                productsData.forEach(p => {
+                    list.innerHTML += `
+                        <div class="card">
+                            <img src="${p.image}" class="card-img" alt="${p.name}">
+                            <div class="card-content">
+                                <h3>${p.name}</h3>
+                                <p class="price">${formatPrice(p.price)}</p>
+                                <button class="secondary" onclick="viewDetails(${p.id})">View Details</button>
+                            </div>
+                        </div>`;
+                });
+            } catch (err) {
+                console.log("Waiting for backend...");
+            }
+        }
+
+        // View Details
+        function viewDetails(id) {
+            const p = productsData.find(prod => prod.id === id);
+            document.getElementById('product-details').innerHTML = `
+                <div style="flex: 1; min-width: 300px;">
+                    <img src="${p.image}" style="width: 100%; border-radius: 16px; object-fit: cover; aspect-ratio: 1/1;" alt="${p.name}">
+                </div>
+                <div style="flex: 1; min-width: 300px; padding: 20px 40px;">
+                    <h2 style="margin-top:0;">${p.name}</h2>
+                    <h3 style="font-size: 1.5rem; color: #444; margin-bottom: 20px;">${formatPrice(p.price)}</h3>
+                    <p style="color: #666; line-height: 1.6; margin-bottom: 40px;">${p.description}</p>
+                    <button onclick="addToCart(${p.id}, '${p.name}', ${p.price})">Add to Cart</button>
+                </div>
+            `;
+            showSection('details-section');
+        }
+
+        // Cart Logic
+        function addToCart(id, name, price) {
+            cart.push({ id, name, price });
+            document.getElementById('cart-count').innerText = cart.length;
+            updateCartUI();
+            
+            // Temporary button state change to show success
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = "Added ✓";
+            btn.style.background = "#28a745";
+            btn.style.color = "white";
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.background = "var(--accent-black)";
+            }, 1500);
+        }
+
+        function updateCartUI() {
+            const list = document.getElementById('cart-list');
+            list.innerHTML = '';
+            let total = 0;
+            
+            if (cart.length === 0) {
+                list.innerHTML = '<p style="padding: 20px 0; color: #888;">Your cart is empty.</p>';
+            } else {
+                cart.forEach(item => {
+                    list.innerHTML += `
+                        <div class="cart-item">
+                            <span style="font-weight: 500;">${item.name}</span> 
+                            <span style="color: #666;">${formatPrice(item.price)}</span>
+                        </div>`;
+                    total += item.price;
+                });
+            }
+            document.getElementById('cart-total').innerText = formatPrice(total);
+        }
+
+        // Auth Logic
+        async function register() {
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            const res = await fetch('/api/register', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: u, password: p })
+            });
+            const data = await res.json();
+            const msg = document.getElementById('auth-message');
+            if (data.success) { 
+                msg.style.color = "#28a745";
+                msg.innerText = "Account created! You can now login."; 
+            } else { 
+                msg.style.color = "#d93025";
+                msg.innerText = data.error; 
+            }
+        }
+
+        async function login() {
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            const res = await fetch('/api/login', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: u, password: p })
+            });
+            const data = await res.json();
+            if (data.success) {
+                currentUser = data.userId;
+                document.getElementById('user-display').innerText = data.username;
+                showSection('products-section');
+            } else {
+                document.getElementById('auth-message').innerText = data.error;
+            }
+        }
+
+        // Order Logic
+        async function checkout() {
+            if (!currentUser) return alert("Please create an account or login to checkout.");
+            if (cart.length === 0) return alert("Your cart is empty.");
+            
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            const res = await fetch('/api/orders', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId: currentUser, total: total })
+            });
+            const data = await res.json();
+            
+            const msg = document.getElementById('order-message');
+            if (data.success) {
+                msg.style.color = "#28a745";
+                msg.innerText = "Payment Successful! Order ID: #" + data.orderId + " is being processed.";
+                cart = [];
+                document.getElementById('cart-count').innerText = "0";
+                updateCartUI();
+            } else {
+                msg.style.color = "#d93025";
+                msg.innerText = "Checkout failed. Please try again.";
+            }
+        }
+
+        // Initialize
+        updateCartUI();
+        loadProducts();
+    </script>
+</body>
+</html>
